@@ -1,0 +1,11 @@
+{
+  "eve_log": "logs/eve.json",
+  "database": "data/ids.db",
+  "quarantine_file": "data/quarantine.txt",
+  "response_audit_log": "logs/response-actions.jsonl",
+  "response_mode": "quarantine",
+  "dry_run": true,
+  "minimum_response_severity": 2,
+  "allow_public_blocking": false,
+  "poll_interval_seconds": 1.0
+}

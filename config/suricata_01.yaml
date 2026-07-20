@@ -1,0 +1,34 @@
+%YAML 1.1
+---
+# Replace the CIDR below with the subnet(s) you are responsible for.
+vars:
+  address-groups:
+    HOME_NET: "[192.168.1.0/24]" 
+    EXTERNAL_NET: "!$HOME_NET"
+  port-groups:
+    HTTP_PORTS: "80"
+    SHELLCODE_PORTS: "!80"
+
+# default-log-dir: logs
+default-log-dir: ../logs
+rule-files:
+  - ../rules/local.rules
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      community-id: true
+      types:
+        - alert:
+            tagged-packets: yes
+        - dns
+        - http
+        - flow
+
+af-packet:
+  - interface: default
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes

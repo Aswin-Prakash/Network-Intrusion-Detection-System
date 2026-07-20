@@ -1,0 +1,37 @@
+
+data/ids.db
+data/quarantine.txt
+tests/.runtime/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# VS Code
+.vscode/
+
+# Logs
+logs/*.log
+logs/*.pcap
+logs/eve.json
+logs/response-actions.jsonl
+
+# SQLite
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# OS
+Thumbs.db
+.DS_Store
