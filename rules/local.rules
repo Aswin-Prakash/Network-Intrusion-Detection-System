@@ -5,9 +5,4 @@ alert dns $HOME_NET any -> $EXTERNAL_NET any (msg:"IDS Suspicious DNS query - kn
 alert http $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:"IDS Web attack attempt - SQL injection keyword"; flow:to_server,established; http.uri; content:"union"; nocase; content:"select"; nocase; distance:0; within:80; classtype:web-application-attack; sid:1000004; rev:1;)
 alert http $HOME_NET any -> $EXTERNAL_NET $HTTP_PORTS (msg:"IDS EICAR test download request"; flow:to_server,established; http.uri; content:"eicar.com"; nocase; classtype:trojan-activity; sid:1000005; rev:1;)
 alert tcp $HOME_NET any -> $EXTERNAL_NET 23 (msg:"IDS Clear-text Telnet connection"; flow:to_server,established; classtype:policy-violation; sid:1000006; rev:1;)
-
-# alert icmp any any -> any any (
-#     msg:"TEST ICMP";
-#     sid:1000101;
-#     rev:1;
-# )
+alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:"IDS Test ICMP echo request"; itype:8; threshold:type limit, track by_src, count 1, seconds 60; classtype:misc-activity; sid:1000101; rev:1;)

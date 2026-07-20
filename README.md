@@ -22,30 +22,45 @@ A small, deployable network IDS built around **Suricata**. Suricata inspects pac
    ```
 
 3. Edit `config/suricata.yaml` and set `HOME_NET` to your protected network.
-4. Identify the capture interface. Suricata 8 on Windows does not provide the
-   older `--list-live-devices` option, so list enabled adapters in PowerShell:
+4. Identify the Npcap device ID. Suricata 8 on Windows does not provide the
+   older `--list-live-devices` option, and this build needs an Npcap device
+   path rather than an adapter name or MAC address. Match its GUID to the
+   active adapter in PowerShell:
 
    ```powershell
-   Get-NetAdapter | Where-Object Status -eq Up | Format-Table -AutoSize Name, InterfaceDescription, ifIndex
+   Get-NetAdapter | Where-Object Status -eq Up |
+     Format-Table -AutoSize Name, InterfaceGuid, InterfaceDescription
    ```
 
-5. Validate the configuration, then start detection. Replace `Wi-Fi` with the
-   adapter **Name** from the preceding command. Run PowerShell as Administrator
-   if packet capture is denied, and make sure Npcap is installed.
+5. Validate the configuration, then start detection. Replace the GUID below
+   with the `InterfaceGuid` from the preceding command. Run PowerShell as
+   Administrator if packet capture is denied, and make sure Npcap is installed.
 
    ```powershell
    suricata -T -c config/suricata.yaml
-   suricata -c config/suricata.yaml -i "Wi-Fi"
+   suricata -c config/suricata.yaml --pcap="\Device\NPF_{YOUR-ADAPTER-GUID}"
    ```
 
    Do not use `--af-packet` on Windows; it is a Linux capture mode. Suricata
-   writes alerts to `logs/eve.json`.
+   writes alerts to `logs/eve.json`. Run the commands from the project root.
+
+   Confirm alerting in a third terminal after Suricata is running:
+
+   ```powershell
+   ping -4 1.1.1.1
+   Get-Content logs/eve.json -Wait | Select-String 'IDS Test ICMP echo request'
+   ```
+
+   The included ICMP test rule emits at most one alert per source per minute.
 
 6. In a second terminal, run the response monitor:
 
    ```powershell
    py -m ids.monitor --config config/ids.json
    ```
+
+   The monitor imports any alerts already present in `logs/eve.json` and
+   de-duplicates them in SQLite, so alerts are not lost if it starts later.
 
 7. Optional dashboard:
 

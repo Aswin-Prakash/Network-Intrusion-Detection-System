@@ -59,7 +59,7 @@ vars:
 # The default logging directory.  Any log or output file will be
 # placed here if it's not specified with a full path name. This can be
 # overridden with the -l command line parameter.
-default-log-dir: ../logs
+default-log-dir: logs
 
 # Global stats configuration
 stats:
@@ -853,7 +853,9 @@ dpdk:
 
 # Cross platform libpcap capture support
 pcap:
-  - interface: Wi-Fi
+  # Windows uses Npcap device paths (\Device\NPF_{GUID}). Supply the
+  # machine-specific value at launch with --pcap="\Device\NPF_{GUID}".
+  # - interface: \Device\NPF_{YOUR-ADAPTER-GUID}
   # - interface: eth0
     # On Linux, pcap will try to use mmap'ed capture and will use "buffer-size"
     # as total memory used by the ring. So set this to something bigger
@@ -2328,7 +2330,7 @@ napatech:
 ## Configure Suricata to load Suricata-Update managed rules.
 ##
 
-default-rule-path: ../rules
+default-rule-path: rules
 
 
 rule-files:

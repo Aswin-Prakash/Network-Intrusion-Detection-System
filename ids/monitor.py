@@ -31,16 +31,23 @@ def process_line(line: str, conn, responder: Responder) -> bool:
 
 
 def follow(path: Path, conn, responder: Responder, interval: float) -> None:
+    """Process existing alerts once, then follow EVE JSON continuously.
+
+    SQLite de-duplicates events, so this preserves alerts written before the
+    monitor starts without repeating records or response actions on restart.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch(exist_ok=True)
     with path.open("r", encoding="utf-8") as handle:
-        handle.seek(0, 2)
         while True:
             line = handle.readline()
             if line:
                 process_line(line, conn, responder)
             else:
                 time.sleep(interval)
+                # Resume at the beginning if Suricata truncates eve.json.
+                if path.stat().st_size < handle.tell():
+                    handle.seek(0)
 
 
 def main() -> None:
